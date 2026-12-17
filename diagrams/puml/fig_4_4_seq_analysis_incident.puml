@@ -1,0 +1,34 @@
+@startuml fig_4_4_seq_analysis_incident
+!include common.iuml
+participant "MonitoringPoller" as P
+control "MonitoringControl" as M
+entity "MetricSample" as MS
+entity "AlertRule" as R
+entity "Alert" as AL
+actor "Nhân viên NOC" as N
+boundary "AlertView" as B
+control "IncidentControl" as IC
+entity "IncidentTicket" as T
+entity "AuditLog" as AU
+loop mỗi chu kỳ 30 giây
+  P -> M : collect_all()
+  M -> MS : lưu mẫu chỉ số của từng thiết bị
+  M -> R : lấy các luật đang bật
+  R --> M : danh sách luật
+  alt vi phạm ngưỡng và chưa có cảnh báo mở
+    M -> AL : tạo Alert (open, severity)
+  else trở lại bình thường
+    M -> AL : tự động đóng cảnh báo (resolved)
+  end
+end
+N -> B : mở bảng cảnh báo
+B -> M : lấy danh sách cảnh báo (open)
+M --> B : danh sách cảnh báo
+N -> B : xác nhận cảnh báo, chọn "Tạo phiếu sự cố"
+B -> IC : createFromAlert(alertId)
+IC -> AL : đọc cảnh báo, thiết bị liên quan
+IC -> T : tạo IncidentTicket (open, độ ưu tiên theo severity)
+IC -> AU : ghi nhật ký kiểm toán
+IC --> B : mã phiếu INC-YYYY-NNNN
+B --> N : hiển thị phiếu sự cố vừa tạo
+@enduml

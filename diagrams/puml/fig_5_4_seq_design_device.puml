@@ -1,0 +1,38 @@
+@startuml fig_5_4_seq_design_device
+!include common.iuml
+actor "Kỹ sư mạng" as U
+participant "app.js\n(Web UI)" as UI
+participant "api_controller\ncreate_device()" as CTRL
+participant "auth.py\n@require_roles" as RBAC
+participant "AssetService" as SVC
+participant "DeviceRepository" as REPO
+participant "AuditLogRepository" as AUD
+database "SQLite DB" as DB
+
+U -> UI : Điền form thêm thiết bị mới, bấm Lưu
+UI -> CTRL : POST /api/devices (JSON)
+CTRL -> RBAC : kiểm tra session & vai trò ENGINEER/ADMIN
+alt Không đủ quyền
+  RBAC --> UI : HTTP 403 {"error": "Không có quyền..."}
+else Hợp lệ
+  RBAC -> SVC : create_device(data, actor)
+  SVC -> SVC : validate hostname, asset_tag, IPv4, MAC
+  SVC -> REPO : get_by_field("hostname") / get_by_field("management_ip")
+  REPO -> DB : SELECT * FROM devices WHERE ...
+  DB --> REPO : kết quả
+  alt Trùng hostname / asset_tag / IP
+    SVC --> CTRL : raise ConflictError (409)
+    CTRL --> UI : HTTP 409 {"error": "Đã tồn tại..."}
+  else Không trùng
+    SVC -> REPO : insert(device_fields)
+    REPO -> DB : INSERT INTO devices (...)
+    DB --> REPO : device_id
+    SVC -> AUD : insert(DEVICE_CREATE, device_id, details)
+    AUD -> DB : INSERT INTO audit_logs (...)
+    SVC -> DB : commit()
+    SVC --> CTRL : device_dict
+    CTRL --> UI : HTTP 201 Created (JSON)
+    UI --> U : Hiển thị toast thành công & cập nhật bảng
+  end
+end
+@enduml

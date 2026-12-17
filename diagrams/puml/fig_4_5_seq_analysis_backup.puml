@@ -1,0 +1,32 @@
+@startuml fig_4_5_seq_analysis_backup
+!include common.iuml
+actor "Kỹ sư mạng" as U
+boundary "BackupDiffView" as B
+control "BackupControl" as C
+entity "NetworkDevice" as D
+entity "ConfigBackup" as CB
+entity "AuditLog" as A
+U -> B : chọn thiết bị, bấm "Tạo bản sao lưu"
+B -> C : createBackup(deviceId, notes)
+C -> D : lấy cấu hình hiện hành
+D --> C : running-config
+C -> C : tính SHA-256 của cấu hình
+C -> CB : lưu phiên bản mới (version tag, checksum)
+C -> A : ghi nhật ký kiểm toán
+C --> B : phiên bản vừa tạo
+U -> B : chọn hai phiên bản A và B, bấm "So sánh"
+B -> C : diff(a, b)
+C -> CB : đọc hai phiên bản
+CB --> C : nội dung + checksum
+C -> C : đối chiếu SHA-256 (integrity_ok)
+C -> C : tính diff (thêm / xóa / giữ nguyên)
+C --> B : các dòng so sánh song song + cờ toàn vẹn
+B --> U : hiển thị khác biệt (tô màu)
+opt cần khôi phục
+  U -> B : bấm "Khôi phục" phiên bản đã chọn
+  B -> C : restore(backupId)
+  C -> CB : tạo phiên bản mới từ nội dung cũ
+  C -> A : ghi nhật ký kiểm toán
+  C --> B : phiên bản khôi phục
+end
+@enduml

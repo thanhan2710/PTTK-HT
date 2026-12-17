@@ -1,0 +1,183 @@
+@startuml fig_5_8_erd_database
+!include common.iuml
+hide circle
+skinparam linetype ortho
+
+entity "users" as users {
+  * id : INTEGER <<PK>>
+  --
+  username : TEXT <<UQ>>
+  password_hash : TEXT
+  full_name : TEXT
+  role : TEXT
+  is_active : INTEGER
+}
+
+entity "locations" as locations {
+  * id : INTEGER <<PK>>
+  --
+  code : TEXT <<UQ>>
+  name : TEXT
+  building : TEXT
+}
+
+entity "racks" as racks {
+  * id : INTEGER <<PK>>
+  --
+  code : TEXT <<UQ>>
+  location_id : INTEGER <<FK>>
+  u_height : INTEGER
+}
+
+entity "devices" as devices {
+  * id : INTEGER <<PK>>
+  --
+  hostname : TEXT <<UQ>>
+  asset_tag : TEXT <<UQ>>
+  device_type : TEXT
+  management_ip : TEXT <<UQ>>
+  rack_id : INTEGER <<FK>>
+  status : TEXT
+  critical_level : TEXT
+}
+
+entity "interfaces" as interfaces {
+  * id : INTEGER <<PK>>
+  --
+  device_id : INTEGER <<FK>>
+  name : TEXT
+  ip_address : TEXT
+  vlan_id : INTEGER <<FK>>
+  oper_status : TEXT
+}
+
+entity "network_links" as links {
+  * id : INTEGER <<PK>>
+  --
+  source_device_id : INTEGER <<FK>>
+  target_device_id : INTEGER <<FK>>
+  link_type : TEXT
+  bandwidth_mbps : INTEGER
+  status : TEXT
+}
+
+entity "vlans" as vlans {
+  * id : INTEGER <<PK>>
+  --
+  vlan_number : INTEGER <<UQ>>
+  name : TEXT
+  department : TEXT
+}
+
+entity "subnets" as subnets {
+  * id : INTEGER <<PK>>
+  --
+  cidr : TEXT <<UQ>>
+  gateway : TEXT
+  vlan_id : INTEGER <<FK>>
+  location_id : INTEGER <<FK>>
+}
+
+entity "ip_addresses" as ips {
+  * id : INTEGER <<PK>>
+  --
+  ip_address : TEXT <<UQ>>
+  subnet_id : INTEGER <<FK>>
+  device_id : INTEGER <<FK>>
+  status : TEXT
+}
+
+entity "monitoring_metrics" as metrics {
+  * id : INTEGER <<PK>>
+  --
+  device_id : INTEGER <<FK>>
+  cpu_pct : REAL
+  memory_pct : REAL
+  latency_ms : REAL
+  status : TEXT
+  collected_at : TEXT
+}
+
+entity "alert_rules" as rules {
+  * id : INTEGER <<PK>>
+  --
+  name : TEXT
+  metric_type : TEXT
+  operator : TEXT
+  threshold_value : REAL
+  severity : TEXT
+}
+
+entity "alerts" as alerts {
+  * id : INTEGER <<PK>>
+  --
+  device_id : INTEGER <<FK>>
+  rule_id : INTEGER <<FK>>
+  severity : TEXT
+  status : TEXT
+  acknowledged_by : INTEGER <<FK>>
+}
+
+entity "incident_tickets" as tickets {
+  * id : INTEGER <<PK>>
+  --
+  ticket_code : TEXT <<UQ>>
+  priority : TEXT
+  status : TEXT
+  device_id : INTEGER <<FK>>
+  alert_id : INTEGER <<FK>>
+  reporter_id : INTEGER <<FK>>
+  assignee_id : INTEGER <<FK>>
+}
+
+entity "maintenance_schedules" as maint {
+  * id : INTEGER <<PK>>
+  --
+  device_id : INTEGER <<FK>>
+  technician_id : INTEGER <<FK>>
+  scheduled_start : TEXT
+  scheduled_end : TEXT
+  status : TEXT
+}
+
+entity "config_backups" as backups {
+  * id : INTEGER <<PK>>
+  --
+  device_id : INTEGER <<FK>>
+  version_tag : TEXT
+  checksum_sha256 : TEXT
+  created_by : INTEGER <<FK>>
+}
+
+entity "audit_logs" as audit {
+  * id : INTEGER <<PK>>
+  --
+  user_id : INTEGER <<FK>>
+  username : TEXT
+  action : TEXT
+  entity_type : TEXT
+  created_at : TEXT
+}
+
+locations ||--o{ racks
+racks ||--o{ devices
+devices ||--o{ interfaces
+devices ||--o{ links
+vlans ||--o{ interfaces
+vlans ||--o{ subnets
+locations ||--o{ subnets
+subnets ||--o{ ips
+devices ||--o{ ips
+devices ||--o{ metrics
+devices ||--o{ alerts
+rules ||--o{ alerts
+users ||--o{ alerts
+alerts ||--o| tickets
+devices ||--o{ tickets
+users ||--o{ tickets
+devices ||--o{ maint
+users ||--o{ maint
+devices ||--o{ backups
+users ||--o{ backups
+users ||--o{ audit
+@enduml

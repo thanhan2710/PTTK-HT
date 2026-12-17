@@ -1,0 +1,32 @@
+@startuml fig_5_3_process_deployment
+!include common.iuml
+
+node "Máy trạm Người dùng\n(Windows / Linux / macOS)" as CLIENT {
+  artifact "Trình duyệt Web\n(Chrome / Edge / Firefox)" as BROWSER
+  component "KMA-NetInfra SPA\n(HTML5 / CSS3 / JS / SVG)" as SPA
+}
+
+node "Máy chủ Ứng dụng KMA-NetInfra\n(Python 3.10+ / Flask WSGI)" as SERVER {
+  rectangle "Tiến trình chính (Main Process - run.py)" {
+    component "HTTP / REST API Thread Pool\n(Port 5055 - Flask Blueprints)" as HTTP
+    component "Lớp Bảo mật RBAC &\nGhi nhật ký Audit" as SEC
+    component "Tầng Services & Repositories" as SVC
+  }
+  rectangle "Luồng nền (Daemon Thread)" {
+    component "MonitoringPoller\n(Chu kỳ 30 giây)" as POLLER
+  }
+  database "Tệp CSDL SQLite (WAL mode)\ndata/kma_netinfra.db" as SQLITE
+}
+
+node "Hạ tầng Mạng Học viện KTMM" as NET {
+  component "Core / Dist / Access Switches\nRouter · Firewall · WLC · AP · Server" as DEVS
+}
+
+BROWSER --> SPA
+SPA --> HTTP : HTTP/HTTPS\nREST JSON (/api/*)
+HTTP --> SEC
+SEC --> SVC
+SVC --> SQLITE : SQL (Read/Write WAL)
+POLLER --> SVC : collect_all()
+POLLER ..> DEVS : ICMP / TCP / Telemetry
+@enduml

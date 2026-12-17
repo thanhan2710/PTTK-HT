@@ -1,0 +1,44 @@
+@startuml fig_3_8_uc_backup_report_admin
+!include common.iuml
+left to right direction
+actor "Quản trị viên" as ADM
+actor "Kỹ sư mạng" as ENG
+actor "Nhân viên NOC" as OPR
+actor "Lãnh đạo TT CNTT" as LDR
+actor "Người dùng\n(mọi vai trò)" as ANY
+
+rectangle "Phân hệ Cấu hình, Báo cáo và Quản trị" {
+  usecase "UC12 Sao lưu, so sánh,\nkhôi phục cấu hình" as UC12
+  usecase "Tạo bản sao lưu" as U12a
+  usecase "Tính SHA-256 và\nxác minh toàn vẹn" as U12v
+  usecase "So sánh hai phiên bản" as U12b
+  usecase "Khôi phục phiên bản" as U12c
+  usecase "UC13 Xem báo cáo\nvà xuất dữ liệu" as UC13
+  usecase "Báo cáo SLA / sẵn sàng" as U13a
+  usecase "Xuất CSV" as U13b
+  usecase "UC01 Đăng nhập\nvà phân quyền" as UC01
+  usecase "Đổi mật khẩu" as U1a
+  usecase "UC02 Quản lý người dùng" as UC02
+  usecase "Kích hoạt / vô hiệu hóa" as U2a
+  usecase "Đặt lại mật khẩu" as U2b
+  usecase "UC14 Xem nhật ký kiểm toán" as UC14
+}
+ENG --> UC12
+OPR --> U12a
+ENG --> U12c
+LDR --> UC13
+ADM --> UC13
+ANY --> UC01
+ADM --> UC02
+ADM --> UC14
+LDR --> UC14
+UC12 ..> U12v : <<include>>
+UC12 <.. U12a : <<extend>>
+UC12 <.. U12b : <<extend>>
+UC12 <.. U12c : <<extend>>
+UC13 <.. U13a : <<extend>>
+UC13 <.. U13b : <<extend>>
+UC01 <.. U1a : <<extend>>
+UC02 <.. U2a : <<extend>>
+UC02 <.. U2b : <<extend>>
+@enduml

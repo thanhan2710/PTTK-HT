@@ -1,0 +1,50 @@
+@startuml fig_4_1_layered_architecture
+!include common.iuml
+skinparam packageStyle rectangle
+package "Tầng Boundary (Giao diện - lớp biên)" as PB {
+  boundary "LoginForm" as B1
+  boundary "DashboardView" as B2
+  boundary "DeviceForm /\nDeviceListView" as B3
+  boundary "TopologyView" as B4
+  boundary "IpamForm /\nIpGridView" as B5
+  boundary "MonitoringView /\nAlertView" as B6
+  boundary "IncidentForm /\nMaintenanceForm" as B7
+  boundary "BackupDiffView" as B8
+  boundary "ReportView /\nAuditView" as B9
+}
+package "Tầng Control (Điều khiển - nghiệp vụ)" as PC {
+  control "AuthControl" as C1
+  control "AssetControl" as C2
+  control "IpamControl" as C3
+  control "MonitoringControl" as C4
+  control "IncidentControl" as C5
+  control "BackupControl" as C6
+  control "ReportControl" as C7
+}
+package "Tầng Entity (Thực thể - miền)" as PE {
+  entity "User, Role" as E1
+  entity "Location, Rack,\nNetworkDevice, Interface,\nNetworkLink" as E2
+  entity "VLAN, Subnet,\nIPAddress" as E3
+  entity "MetricSample, AlertRule,\nAlert" as E4
+  entity "IncidentTicket,\nMaintenanceSchedule" as E5
+  entity "ConfigBackup,\nAuditLog" as E6
+}
+B1 --> C1
+B2 --> C7
+B3 --> C2
+B4 --> C2
+B5 --> C3
+B6 --> C4
+B7 --> C5
+B8 --> C6
+B9 --> C7
+C1 --> E1
+C2 --> E2
+C3 --> E3
+C4 --> E4
+C5 --> E5
+C6 --> E6
+C7 --> E6
+C4 ..> C5 : tạo phiếu\ntừ cảnh báo
+C2 ..> C6 : sao lưu\nkhi thêm thiết bị
+@enduml

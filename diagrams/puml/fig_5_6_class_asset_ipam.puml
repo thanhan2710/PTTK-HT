@@ -1,0 +1,61 @@
+@startuml fig_5_6_class_asset_ipam
+!include common.iuml
+skinparam linetype ortho
+
+class AssetService {
+  - db : Connection
+  - devices : DeviceRepository
+  - interfaces : InterfaceRepository
+  - links : LinkRepository
+  + list_devices(q, device_type, status, location_id) : list
+  + get_device(device_id) : dict
+  + create_device(data, actor) : dict
+  + update_device(device_id, data, actor) : dict
+  + retire_device(device_id, actor) : dict
+  + topology() : dict
+  + create_link(data, actor) : dict
+}
+
+class IpamService {
+  - db : Connection
+  - vlans : VlanRepository
+  - subnets : SubnetRepository
+  - ips : IpAddressRepository
+  + list_vlans() : list
+  + create_vlan(data, actor) : dict
+  + create_subnet(data, actor) : dict
+  + next_free(subnet_id) : dict
+  + allocate(data, actor) : dict
+  + release(ip_id, actor) : dict
+  + utilization() : list
+}
+
+class DeviceRepository {
+  + search(q, device_type, status, location_id) : list
+  + get_full(device_id) : dict
+  + get_by_field(field, value) : dict
+  + insert(**fields) : int
+  + update(id, **fields) : void
+}
+
+class LinkRepository {
+  + list_with_names() : list
+  + find_between(src, dst) : dict
+}
+
+class SubnetRepository {
+  + list_with_vlan() : list
+  + get_by_cidr(cidr) : dict
+}
+
+class IpAddressRepository {
+  + get_by_ip(ip) : dict
+  + list_for_subnet(subnet_id) : list
+  + counts_by_subnet() : dict
+}
+
+AssetService --> DeviceRepository
+AssetService --> LinkRepository
+IpamService --> SubnetRepository
+IpamService --> IpAddressRepository
+@enduml

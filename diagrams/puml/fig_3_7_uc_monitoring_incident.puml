@@ -1,0 +1,45 @@
+@startuml fig_3_7_uc_monitoring_incident
+!include common.iuml
+left to right direction
+actor "Nhân viên NOC" as OPR
+actor "Kỹ sư mạng" as ENG
+actor "Cán bộ / GV / SV" as USR
+actor "Thiết bị mạng\n(nguồn telemetry)" as DEV <<external>>
+
+rectangle "Phân hệ Giám sát, Cảnh báo, Sự cố và Bảo trì" {
+  usecase "UC08 Giám sát hiệu năng\nthiết bị" as UC08
+  usecase "Thu thập telemetry\nđịnh kỳ" as U8a
+  usecase "Xem biểu đồ chỉ số 24 giờ" as U8b
+  usecase "UC09 Quản lý luật\nvà cảnh báo" as UC09
+  usecase "Đánh giá ngưỡng cảnh báo" as U9a
+  usecase "Xác nhận cảnh báo" as U9b
+  usecase "Đóng cảnh báo" as U9c
+  usecase "Tạo phiếu sự cố\ntừ cảnh báo" as U9d
+  usecase "UC10 Quản lý sự cố" as UC10
+  usecase "Ghi nhận phiếu sự cố" as U10a
+  usecase "Phân công xử lý" as U10b
+  usecase "Cập nhật trạng thái /\nđóng phiếu" as U10c
+  usecase "UC11 Lập lịch bảo trì" as UC11
+  usecase "Kiểm tra xung đột lịch" as U11a
+}
+DEV --> U8a
+OPR --> UC08
+ENG --> UC08
+OPR --> UC09
+ENG --> UC09
+OPR --> UC10
+ENG --> UC10
+USR --> U10a
+ENG --> UC11
+UC08 ..> U8a : <<include>>
+UC08 <.. U8b : <<extend>>
+UC09 ..> U9a : <<include>>
+UC09 <.. U9b : <<extend>>
+UC09 <.. U9c : <<extend>>
+UC09 <.. U9d : <<extend>>
+U9d ..> UC10 : <<include>>
+UC10 ..> U10a : <<include>>
+UC10 <.. U10b : <<extend>>
+UC10 <.. U10c : <<extend>>
+UC11 ..> U11a : <<include>>
+@enduml

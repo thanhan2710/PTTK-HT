@@ -1,0 +1,36 @@
+@startuml fig_3_1_act_device_lifecycle
+!include common.iuml
+|Kỹ sư mạng|
+start
+:Tiếp nhận thiết bị mới /\nyêu cầu thay đổi;
+:Nhập thông tin thiết bị\n(hostname, IP quản lý, loại, vị trí rack);
+|Hệ thống|
+:Kiểm tra tính hợp lệ của dữ liệu;
+if (Hợp lệ, không trùng\nhostname / asset tag / IP?) then (không)
+  :Trả về thông báo lỗi;
+  |Kỹ sư mạng|
+  :Hiệu chỉnh thông tin;
+  |Hệ thống|
+  :Kiểm tra lại dữ liệu;
+else (có)
+endif
+:Lưu thiết bị (trạng thái active);
+:Khởi tạo các giao diện (interface);
+:Ghi nhật ký kiểm toán;
+|Kỹ sư mạng|
+:Khai báo liên kết topology\nvới thiết bị lân cận;
+:Chụp bản sao lưu cấu hình đầu tiên;
+|Hệ thống|
+:Đưa thiết bị vào danh sách giám sát;
+|Kỹ sư mạng|
+if (Thiết bị hết vòng đời\nhoặc thay thế?) then (có)
+  :Yêu cầu ngừng sử dụng thiết bị;
+  |Hệ thống|
+  :Chuyển trạng thái retired,\ngiữ lại lịch sử và nhật ký;
+else (không)
+  :Cập nhật thông tin định kỳ;
+endif
+|Hệ thống|
+:Ghi nhật ký kiểm toán;
+stop
+@enduml

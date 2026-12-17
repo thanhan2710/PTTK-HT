@@ -1,0 +1,62 @@
+@startuml fig_5_7_class_monitoring_incident
+!include common.iuml
+skinparam linetype ortho
+
+class MonitoringService {
+  - metrics : MetricRepository
+  - rules : AlertRuleRepository
+  - alerts : AlertRepository
+  + collect_all() : dict
+  + evaluate_device(device, sample) : void
+  + overview() : list
+  + device_metrics(device_id, hours) : dict
+  + acknowledge(alert_id, actor) : dict
+  + resolve(alert_id, actor) : dict
+}
+
+class IncidentService {
+  - incidents : IncidentRepository
+  - alerts : AlertRepository
+  + list_incidents(actor, status) : list
+  + create_incident(data, actor) : dict
+  + create_from_alert(alert_id, actor) : dict
+  + assign(ticket_id, data, actor) : dict
+  + change_status(ticket_id, data, actor) : dict
+}
+
+class MaintenanceService {
+  - maint : MaintenanceRepository
+  - devices : DeviceRepository
+  + list_schedules() : list
+  + create_schedule(data, actor) : dict
+  + change_status(maint_id, data, actor) : dict
+}
+
+class BackupService {
+  - backups : ConfigBackupRepository
+  + list_for_device(device_id) : list
+  + create_backup(device_id, data, actor) : dict
+  + diff_backups(id_a, id_b) : dict
+  + restore_backup(backup_id, actor) : dict
+}
+
+class ReportService {
+  + dashboard() : dict
+  + sla_report(days) : dict
+  + summary_report() : dict
+  + export_csv(kind) : str
+}
+
+class AuthService {
+  - users : UserRepository
+  - audit : AuditLogRepository
+  + login(username, password) : dict
+  + create_user(data, actor) : dict
+  + toggle_user(user_id, actor) : dict
+  + audit_logs(limit, username, action) : list
+}
+
+MonitoringService ..> IncidentService : leo thang cảnh báo
+ReportService ..> MonitoringService : đọc chỉ số SLA
+ReportService ..> IncidentService : tính MTTR
+@enduml

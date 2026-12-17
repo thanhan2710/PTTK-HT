@@ -1,0 +1,135 @@
+@startuml fig_4_2_domain_model
+!include common.iuml
+hide methods
+skinparam linetype polyline
+class User {
+  username
+  fullName
+  email
+  role : Role
+  department
+  isActive
+}
+enum Role {
+  ADMIN
+  ENGINEER
+  OPERATOR
+  LEADER
+  USER
+}
+class Location {
+  code
+  name
+  building
+  floor
+}
+class Rack {
+  code
+  uHeight
+  powerCapacityW
+}
+class NetworkDevice {
+  hostname
+  assetTag
+  deviceType
+  vendor
+  model
+  managementIp
+  osVersion
+  status
+  criticalLevel
+}
+class Interface {
+  name
+  speedMbps
+  ipAddress
+  adminStatus
+  operStatus
+}
+class NetworkLink {
+  linkType
+  bandwidthMbps
+  status
+}
+class VLAN {
+  vlanNumber
+  name
+  department
+}
+class Subnet {
+  cidr
+  gateway
+}
+class IPAddress {
+  ipAddress
+  macAddress
+  hostname
+  status
+}
+class MetricSample {
+  cpuPct
+  memoryPct
+  latencyMs
+  packetLossPct
+  collectedAt
+}
+class AlertRule {
+  metricType
+  operator
+  thresholdValue
+  severity
+}
+class Alert {
+  severity
+  title
+  metricValue
+  status
+}
+class IncidentTicket {
+  ticketCode
+  title
+  priority
+  status
+  resolutionNotes
+}
+class MaintenanceSchedule {
+  title
+  scheduledStart
+  scheduledEnd
+  status
+}
+class ConfigBackup {
+  versionTag
+  configContent
+  checksumSha256
+}
+class AuditLog {
+  action
+  entityType
+  details
+  createdAt
+}
+User --> Role
+Location "1" o-- "0..*" Rack
+Rack "0..1" o-- "0..*" NetworkDevice : đặt trong
+NetworkDevice "1" *-- "1..*" Interface
+NetworkDevice "1" -- "0..*" NetworkLink : nguồn
+NetworkDevice "1" -- "0..*" NetworkLink : đích
+VLAN "1" -- "1..*" Subnet
+Location "0..1" -- "0..*" Subnet
+Subnet "1" *-- "0..*" IPAddress
+NetworkDevice "0..1" -- "0..*" IPAddress : sử dụng
+VLAN "0..1" -- "0..*" Interface
+NetworkDevice "1" -- "0..*" MetricSample
+NetworkDevice "1" -- "0..*" Alert
+AlertRule "1" -- "0..*" Alert : sinh ra
+Alert "0..1" -- "0..1" IncidentTicket : leo thang
+NetworkDevice "0..1" -- "0..*" IncidentTicket
+User "1" -- "0..*" IncidentTicket : báo cáo
+User "0..1" -- "0..*" IncidentTicket : xử lý
+NetworkDevice "1" -- "0..*" MaintenanceSchedule
+User "1" -- "0..*" MaintenanceSchedule : kỹ thuật viên
+NetworkDevice "1" *-- "0..*" ConfigBackup
+User "1" -- "0..*" ConfigBackup : tạo
+User "0..1" -- "0..*" AuditLog : thực hiện
+@enduml

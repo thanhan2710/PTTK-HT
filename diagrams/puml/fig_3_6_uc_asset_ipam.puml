@@ -1,0 +1,44 @@
+@startuml fig_3_6_uc_asset_ipam
+!include common.iuml
+left to right direction
+actor "Kỹ sư mạng" as ENG
+actor "Quản trị viên" as ADM
+actor "Nhân viên NOC" as OPR
+actor "Lãnh đạo TT CNTT" as LDR
+
+rectangle "Phân hệ Thiết bị, Sơ đồ mạng và IPAM" {
+  usecase "UC03 Quản lý thiết bị mạng" as UC03
+  usecase "Thêm thiết bị" as U3a
+  usecase "Cập nhật thiết bị" as U3b
+  usecase "Ngừng sử dụng thiết bị" as U3c
+  usecase "Kiểm tra hợp lệ,\nchống trùng hostname / IP" as U3v
+  usecase "UC04 Quản lý giao diện\nvà liên kết" as UC04
+  usecase "UC05 Xem sơ đồ topology" as UC05
+  usecase "Xem chi tiết thiết bị\ntừ sơ đồ" as U5a
+  usecase "UC06 Quản lý VLAN và subnet" as UC06
+  usecase "Kiểm tra chồng lấn CIDR" as U6v
+  usecase "UC07 Cấp phát / thu hồi IP" as UC07
+  usecase "Kiểm tra IP thuộc subnet,\nkhông trùng" as U7v
+  usecase "Gợi ý IP trống kế tiếp" as U7a
+  usecase "Thu hồi IP" as U7b
+}
+ENG --> UC03
+ADM --> UC03
+ENG --> UC04
+ENG --> UC05
+OPR --> UC05
+LDR --> UC05
+ENG --> UC06
+ENG --> UC07
+OPR --> UC07
+UC03 <.. U3a : <<extend>>
+UC03 <.. U3b : <<extend>>
+UC03 <.. U3c : <<extend>>
+UC03 ..> U3v : <<include>>
+UC04 ..> U3v : <<include>>
+UC05 <.. U5a : <<extend>>
+UC06 ..> U6v : <<include>>
+UC07 ..> U7v : <<include>>
+UC07 <.. U7a : <<extend>>
+UC07 <.. U7b : <<extend>>
+@enduml

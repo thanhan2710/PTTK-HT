@@ -1,0 +1,27 @@
+@startuml fig_4_3_seq_analysis_ipam
+!include common.iuml
+actor "Kỹ sư mạng" as U
+boundary "IpamForm" as B
+control "IpamControl" as C
+entity "Subnet" as S
+entity "IPAddress" as I
+entity "AuditLog" as A
+U -> B : chọn subnet, nhập yêu cầu cấp phát IP
+B -> C : allocate(subnetId, ip?, hostname, deviceId, mac)
+C -> S : lấy cidr, gateway của subnet
+S --> C : thông tin subnet
+alt không chỉ định IP
+  C -> I : tìm IP trống kế tiếp trong subnet
+  I --> C : ip trống đầu tiên
+end
+C -> C : kiểm tra IP thuộc subnet,\nkhông là network/broadcast/gateway, MAC hợp lệ
+alt IP không hợp lệ hoặc đã bị cấp
+  C --> B : lỗi 400 / 409 (thông báo tiếng Việt)
+  B --> U : hiển thị lỗi
+else hợp lệ
+  C -> I : tạo / cập nhật IPAddress (allocated)
+  C -> A : ghi nhật ký kiểm toán
+  C --> B : kết quả cấp phát
+  B --> U : hiển thị IP đã cấp, cập nhật lưới IP
+end
+@enduml

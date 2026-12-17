@@ -1,0 +1,62 @@
+@startuml fig_2_1_overall_architecture
+!include common.iuml
+actor "Quản trị viên\nhệ thống" as ADM
+actor "Kỹ sư mạng" as ENG
+actor "Nhân viên vận\nhành NOC" as OPR
+actor "Lãnh đạo\nTrung tâm CNTT" as LDR
+actor "Cán bộ / Giảng\nviên / Sinh viên" as USR
+
+rectangle "Hệ thống KMA-NetInfra" as SYS {
+  rectangle "Tầng trình diễn (Presentation)" as L1 {
+    component "Giao diện Web SPA\n(HTML5 · CSS3 · JavaScript · SVG)" as UI
+  }
+  rectangle "Tầng điều khiển (Controllers)" as L2 {
+    component "Web Controller\n(phục vụ giao diện)" as WC
+    component "REST API Controller\n(/api/*, JSON)" as AC
+    component "Bảo mật: xác thực,\nphân quyền RBAC, kiểm toán" as SEC
+  }
+  rectangle "Tầng nghiệp vụ (Services)" as L3 {
+    component "AuthService" as S1
+    component "AssetService" as S2
+    component "IpamService" as S3
+    component "MonitoringService" as S4
+    component "IncidentService" as S5
+    component "BackupService" as S6
+    component "ReportService" as S7
+  }
+  rectangle "Tầng truy cập dữ liệu (Repositories)" as L4 {
+    component "Các lớp Repository\n(truy vấn tham số hóa)" as REPO
+  }
+  rectangle "Monitoring Engine" as ENGN {
+    component "MonitoringPoller\n(luồng nền, chu kỳ 30 s)" as POLL
+  }
+}
+database "SQLite\nkma_netinfra.db\n(16 bảng)" as DB
+cloud "Hạ tầng mạng KMA\nSwitch · Router · Firewall\nAP · Wireless Controller · Server" as NET
+
+ADM --> UI
+ENG --> UI
+OPR --> UI
+LDR --> UI
+USR --> UI
+UI --> WC : HTTPS
+UI --> AC : AJAX / JSON
+AC ..> SEC : <<use>>
+AC --> S1
+AC --> S2
+AC --> S3
+AC --> S4
+AC --> S5
+AC --> S6
+AC --> S7
+S1 --> REPO
+S2 --> REPO
+S3 --> REPO
+S4 --> REPO
+S5 --> REPO
+S6 --> REPO
+S7 --> REPO
+REPO --> DB : SQL
+POLL --> S4 : collect_all()
+POLL ..> NET : ICMP / TCP / SNMP\n(mô phỏng telemetry)
+@enduml

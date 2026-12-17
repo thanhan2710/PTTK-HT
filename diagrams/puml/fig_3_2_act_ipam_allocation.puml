@@ -1,0 +1,43 @@
+@startuml fig_3_2_act_ipam_allocation
+!include common.iuml
+|Kỹ sư mạng|
+start
+:Xác định nhu cầu địa chỉ\ncho đơn vị / dịch vụ;
+:Tạo VLAN (số hiệu, tên, đơn vị);
+|Hệ thống|
+if (Số VLAN hợp lệ 1-4094\nvà chưa tồn tại?) then (không)
+  :Báo lỗi trùng hoặc sai số VLAN;
+  stop
+else (có)
+endif
+:Lưu VLAN;
+|Kỹ sư mạng|
+:Tạo subnet (CIDR, gateway, VLAN);
+|Hệ thống|
+if (CIDR hợp lệ, gateway thuộc\nsubnet, không chồng lấn?) then (không)
+  :Báo lỗi chồng lấn / sai định dạng;
+  stop
+else (có)
+endif
+:Lưu subnet và sinh danh sách IP khả dụng;
+|Kỹ sư mạng|
+:Chọn subnet, yêu cầu cấp phát IP\n(chỉ định IP hoặc lấy IP trống kế tiếp);
+|Hệ thống|
+if (IP thuộc subnet, không phải\nnetwork/broadcast/gateway\nvà chưa bị cấp?) then (không)
+  :Từ chối, trả mã lỗi 400/409;
+  stop
+else (có)
+endif
+:Đánh dấu IP allocated,\ngắn thiết bị, MAC, hostname;
+:Ghi nhật ký kiểm toán;
+|Kỹ sư mạng|
+:Cấu hình IP lên thiết bị / máy chủ;
+if (Hết nhu cầu sử dụng?) then (có)
+  :Yêu cầu thu hồi IP;
+  |Hệ thống|
+  :Chuyển IP về trạng thái free;
+  :Ghi nhật ký kiểm toán;
+else (không)
+endif
+stop
+@enduml

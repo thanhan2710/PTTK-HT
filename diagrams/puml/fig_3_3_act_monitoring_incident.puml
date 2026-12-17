@@ -1,0 +1,42 @@
+@startuml fig_3_3_act_monitoring_incident
+!include common.iuml
+|Hệ thống giám sát|
+start
+:Thu thập chỉ số (CPU, RAM, độ trễ,\nmất gói, băng thông) theo chu kỳ;
+:Lưu mẫu vào monitoring_metrics;
+:Đánh giá các luật cảnh báo đang bật;
+if (Vi phạm ngưỡng?) then (không)
+  :Tự động đóng cảnh báo cũ\n(nếu đã trở lại bình thường);
+  stop
+else (có)
+endif
+if (Đã có cảnh báo mở\ncho thiết bị + luật?) then (có)
+  stop
+else (không)
+endif
+:Sinh cảnh báo (INFO / WARNING / CRITICAL);
+|Nhân viên vận hành NOC|
+:Nhận cảnh báo trên bảng giám sát;
+:Xác nhận (acknowledge) cảnh báo;
+if (Có thể xử lý ngay?) then (có)
+  :Xử lý và đóng cảnh báo;
+  stop
+else (không)
+  :Tạo phiếu sự cố từ cảnh báo;
+endif
+|Kỹ sư mạng|
+:Tiếp nhận phiếu, phân công (assigned);
+:Điều tra, xử lý (in_progress);
+:Ghi nhận biện pháp khắc phục\nvà chuyển resolved;
+|Nhân viên vận hành NOC|
+:Kiểm tra thiết bị đã hoạt động bình thường;
+if (Đạt?) then (có)
+  :Đóng phiếu sự cố (closed);
+else (không)
+  |Kỹ sư mạng|
+  :Mở lại phiếu (in_progress);
+endif
+|Hệ thống giám sát|
+:Ghi nhật ký kiểm toán các bước;
+stop
+@enduml

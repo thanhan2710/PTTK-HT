@@ -1,0 +1,54 @@
+@startuml fig_5_2_package_diagram
+!include common.iuml
+skinparam packageStyle folder
+
+package "app.templates & app.static" as P_UI {
+  [index.html]
+  [style.css]
+  [app.js]
+}
+
+package "app.controllers" as P_CTRL {
+  [web_controller.py]
+  [api_controller.py]
+}
+
+package "app.security" as P_SEC {
+  [auth.py\n(RBAC, PBKDF2, Audit)]
+}
+
+package "app.services" as P_SVC {
+  [auth_service.py]
+  [asset_service.py]
+  [ipam_service.py]
+  [monitoring_service.py]
+  [incident_service.py]
+  [maintenance_service.py]
+  [backup_service.py]
+  [report_service.py]
+}
+
+package "app.engine" as P_ENG {
+  [poller.py\n(MonitoringPoller)]
+}
+
+package "app.models" as P_MOD {
+  [repositories.py\n(16 lớp Repository)]
+}
+
+package "app (Core & DB)" as P_CORE {
+  [config.py]
+  [database.py]
+  [errors.py]
+  [utils.py]
+}
+
+P_UI ..> P_CTRL : <<HTTP / JSON>>
+P_CTRL ..> P_SEC : <<use>>
+P_CTRL ..> P_SVC : <<call>>
+P_ENG ..> P_SVC : <<call>>
+P_SVC ..> P_MOD : <<use>>
+P_SVC ..> P_SEC : <<audit_log>>
+P_SVC ..> P_CORE : <<use>>
+P_MOD ..> P_CORE : <<SQLite conn>>
+@enduml

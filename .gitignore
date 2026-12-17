@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# SQLite runtime database (tự động khởi tạo & nạp dữ liệu mẫu khi chạy python run.py)
+kma-netinfra/data/*.db
+kma-netinfra/data/*.db-wal
+kma-netinfra/data/*.db-shm
+
+# Công cụ tạm / file nhị phân lớn không cần lưu trong Git
+tools/
+
+# OS & Office temp files
+~$*.docx
+~$*.xlsx
+.DS_Store
+Thumbs.db

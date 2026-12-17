@@ -1,0 +1,47 @@
+@startuml fig_5_1_component_subsystems
+!include common.iuml
+skinparam componentStyle uml2
+
+component "Phân hệ Giao diện Web\n(Web SPA Presentation)" as WEB
+component "Phân hệ Xác thực & Phân quyền\n(Auth & RBAC Subsystem)" as AUTH
+component "Phân hệ Tài sản & Topology\n(Asset & Topology Subsystem)" as ASSET
+component "Phân hệ IPAM & VLAN\n(IPAM Subsystem)" as IPAM
+component "Phân hệ Giám sát & Cảnh báo\n(Monitoring Subsystem)" as MON
+component "Phân hệ Sự cố & Bảo trì\n(Incident & Maintenance)" as INC
+component "Phân hệ Cấu hình & Báo cáo\n(Backup & Report Subsystem)" as BKR
+database "SQLite Database\n(kma_netinfra.db)" as DB
+
+interface "IAuthService" as IA
+interface "IAssetService" as IAS
+interface "IIpamService" as IIP
+interface "IMonitoringService" as IM
+interface "IIncidentService" as IIN
+interface "IBackupReportService" as IBR
+interface "IRepositoryDAL" as IDAL
+
+AUTH -up- IA
+ASSET -up- IAS
+IPAM -up- IIP
+MON -up- IM
+INC -up- IIN
+BKR -up- IBR
+DB -up- IDAL
+
+WEB ..> IA
+WEB ..> IAS
+WEB ..> IIP
+WEB ..> IM
+WEB ..> IIN
+WEB ..> IBR
+
+MON ..> IIN : tạo phiếu từ cảnh báo
+ASSET ..> IBR : sao lưu khởi tạo
+INC ..> IAS : cập nhật trạng thái thiết bị
+
+AUTH ..> IDAL
+ASSET ..> IDAL
+IPAM ..> IDAL
+MON ..> IDAL
+INC ..> IDAL
+BKR ..> IDAL
+@enduml

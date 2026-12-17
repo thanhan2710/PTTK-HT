@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KMA-NetInfra — Hệ thống Quản lý Hạ tầng Mạng HV KTMM</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <!-- Màn hình đăng nhập -->
+  <div id="login-screen" class="login-screen hidden">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-badge">KMA</div>
+        <div>
+          <h1>KMA-NetInfra</h1>
+          <p>Hệ thống Quản lý Hạ tầng Mạng<br/>Học viện Kỹ thuật Mật mã</p>
+        </div>
+      </div>
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-username">Tên đăng nhập</label>
+          <input id="login-username" name="username" type="text" placeholder="vd: admin, neteng, noc..." required autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Mật khẩu</label>
+          <input id="login-password" name="password" type="password" placeholder="Nhập mật khẩu" required autocomplete="current-password" />
+        </div>
+        <div id="login-error" class="alert-box error hidden"></div>
+        <button id="login-btn" type="submit" class="btn btn-primary btn-block">Đăng nhập hệ thống</button>
+      </form>
+      <div class="demo-accounts">
+        <div class="demo-title">Tài khoản dùng thử theo vai trò (RBAC):</div>
+        <div class="demo-chips">
+          <button type="button" class="chip" data-u="admin" data-p="Admin@123">Quản trị (admin)</button>
+          <button type="button" class="chip" data-u="neteng" data-p="NetEng@123">Kỹ sư mạng (neteng)</button>
+          <button type="button" class="chip" data-u="noc" data-p="Noc@123">Vận hành NOC (noc)</button>
+          <button type="button" class="chip" data-u="leader" data-p="Leader@123">Lãnh đạo (leader)</button>
+          <button type="button" class="chip" data-u="staff" data-p="Staff@123">Cán bộ/GV (staff)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung ứng dụng chính -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge sm">KMA</div>
+        <div>
+          <div class="brand-name">KMA-NetInfra</div>
+          <div class="brand-sub">NOC &amp; Hạ tầng mạng</div>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="user-avatar">AD</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-fullname">—</div>
+            <div class="user-role" id="user-role-badge">—</div>
+          </div>
+        </div>
+        <button id="logout-btn" class="btn btn-outline-light btn-sm btn-block">Đăng xuất</button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div>
+          <h2 id="page-title">Tổng quan hạ tầng mạng</h2>
+          <div id="page-subtitle" class="page-subtitle">Học viện Kỹ thuật Mật mã — Trung tâm Công nghệ Thông tin</div>
+        </div>
+        <div class="topbar-actions">
+          <span id="live-indicator" class="live-pill"><span class="dot"></span> Trực tuyến</span>
+          <button id="refresh-btn" class="btn btn-light btn-sm">Làm mới</button>
+        </div>
+      </header>
+      <main id="view-container" class="view-container"></main>
+    </div>
+  </div>
+
+  <!-- Modal dùng chung -->
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal-dialog" id="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-title">Tiêu đề</h3>
+        <button id="modal-close" class="icon-btn" aria-label="Đóng">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+@startuml fig_5_5_seq_design_monitoring
+!include common.iuml
+participant "MonitoringPoller\n(Daemon Thread)" as POL
+participant "MonitoringService" as MSVC
+participant "DeviceRepository" as DREP
+participant "MetricRepository" as MREP
+participant "AlertRuleRepository" as RREP
+participant "AlertRepository" as AREP
+database "SQLite DB" as DB
+
+loop mỗi POLL_INTERVAL_SEC (30s)
+  POL -> MSVC : collect_all()
+  MSVC -> DREP : list_monitorable()
+  DREP -> DB : SELECT * FROM devices WHERE status NOT IN ('maintenance','retired')
+  DB --> DREP : danh sách thiết bị
+  loop với từng thiết bị d
+    MSVC -> MSVC : simulate_sample(d) / real_sample(d)
+    MSVC -> MREP : insert(cpu, mem, latency, loss, bw_in, bw_out, status)
+    MREP -> DB : INSERT INTO monitoring_metrics (...)
+    MSVC -> RREP : list_enabled()
+    RREP -> DB : SELECT * FROM alert_rules WHERE is_enabled = 1
+    DB --> RREP : rules
+    loop với từng luật r
+      MSVC -> MSVC : kiểm tra điều kiện ngưỡng (>, >=, ==, ...)
+      alt Vi phạm ngưỡng
+        MSVC -> AREP : find_active(d.id, r.id)
+        alt Chưa có cảnh báo đang mở
+          MSVC -> AREP : insert(severity, title, metric_value, status='open')
+          AREP -> DB : INSERT INTO alerts (...)
+        end
+      else Trở lại bình thường
+        MSVC -> AREP : find_active(d.id, r.id)
+        opt Đang có cảnh báo mở
+          MSVC -> AREP : update(status='resolved', resolved_at=now)
+          AREP -> DB : UPDATE alerts SET status='resolved' ...
+        end
+      end
+    end
+  end
+  MSVC -> DB : commit()
+end
+@enduml
