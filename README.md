@@ -8,8 +8,8 @@ Kho lưu trữ toàn bộ **tài liệu Phân tích & Thiết kế Hệ thống 
 
 ```text
 PTTK-HT/
-├── Bao_cao_Do_an_PTTK_HTTT_De_tai_27_KMA_NetInfra.docx   # Báo cáo đồ án hoàn chỉnh (Word, 70 trang)
-├── Bao_cao_Do_an_PTTK_HTTT_De_tai_27_KMA_NetInfra.pdf    # Báo cáo đồ án hoàn chỉnh (PDF, đã cập nhật Mục lục)
+├── Bao_cao_Do_an_PTTK_HTTT_De_tai_27_KMA_NetInfra_Final.docx  # Báo cáo đồ án hoàn chỉnh (Word, Times New Roman 13pt, 78 trang)
+├── Bao_cao_Do_an_PTTK_HTTT_De_tai_27_KMA_NetInfra_Final.pdf   # Báo cáo đồ án hoàn chỉnh (PDF, đã cập nhật Mục lục/DM Hình/DM Bảng)
 ├── Yêu cầu Đồ án môn học_ThayCong.pdf                    # Đề bài & yêu cầu môn học
 ├── kma-netinfra/                                         # Mã nguồn phần mềm KMA-NetInfra (Flask + SQLite + Web SPA)
 │   ├── app/                                              # Kiến trúc phân tầng (Controllers, Security, Services, Models, Engine, Static/Templates)

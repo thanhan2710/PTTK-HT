@@ -29,16 +29,20 @@ def wait_backend():
     return False
 
 
-def get_admin_cookie():
+def get_cookie(username, password):
     req = urllib.request.Request(
         f"{BACKEND_URL}/api/auth/login",
-        data=json.dumps({"username": "admin", "password": "Admin@123"}).encode("utf-8"),
+        data=json.dumps({"username": username, "password": password}).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
     with urllib.request.urlopen(req, timeout=5) as r:
         cookie = r.headers.get("Set-Cookie", "")
         return cookie.split(";")[0]
+
+
+def get_admin_cookie():
+    return get_cookie("admin", "Admin@123")
 
 
 def start_auth_proxy(cookie_header):
@@ -95,7 +99,7 @@ def render_test_terminal_png():
     raw_bytes = open(txt_path, "rb").read()
     enc = "utf-16" if raw_bytes.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8"
     raw = raw_bytes.decode(enc, errors="replace").splitlines()
-    lines = ["$ cd d:\\PTTK\\kma-netinfra", "$ python -m unittest discover -s tests -v", ""]
+    lines = ["$ cd kma-netinfra", "$ python -m unittest discover -s tests -v", ""]
     for ln in raw:
         s = ln.strip()
         if s.startswith("test_") or s.endswith("... ok") or s.startswith("Ran ") or s in ("OK", "FAILED") or s.startswith("---"):
@@ -162,9 +166,19 @@ def main():
             ("ui_07_incidents_maintenance.png", f"{base}/#/incidents", "1440,860"),
             ("ui_08_backups_diff.png", f"{base}/#/backups", "1440,960"),
             ("ui_09_reports_audit.png", f"{base}/#/reports", "1440,900"),
+            ("ui_11_maintenance.png", f"{base}/#/maintenance", "1440,860"),
+            ("ui_12_users_rbac.png", f"{base}/#/users", "1440,860"),
+            ("ui_13_audit_log.png", f"{base}/#/audit", "1440,900"),
         ]
         for fname, url, sz in screens:
             snap(url, fname, sz)
+
+        # 3. Staff role view (chứng minh RBAC trực quan)
+        proxy.shutdown()
+        staff_cookie = get_cookie("staff", "Staff@123")
+        proxy = start_auth_proxy(staff_cookie)
+        snap(f"{base}/#/dashboard", "ui_14_staff_view.png", "1440,820")
+
         render_test_terminal_png()
     finally:
         if proxy:
